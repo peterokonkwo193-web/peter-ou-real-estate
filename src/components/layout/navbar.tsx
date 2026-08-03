@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { Menu, Phone, ShieldCheck } from "lucide-react";
+import { Menu, ShieldCheck } from "lucide-react";
 import {
   Sheet,
   SheetClose,
@@ -101,13 +101,6 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2 lg:hidden">
-          <a
-            href={siteConfig.phoneHref}
-            aria-label="Call us"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary"
-          >
-            <Phone className="h-5 w-5" />
-          </a>
           <Sheet>
             <SheetTrigger asChild>
               <button

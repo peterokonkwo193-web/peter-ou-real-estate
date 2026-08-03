@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { CheckCircle2, ChevronDown, ShieldCheck } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { SearchBar } from "@/components/sections/search-bar";
 
 export function Hero() {
@@ -31,20 +31,6 @@ export function Hero() {
       </div>
 
       <div className="relative z-10 mx-auto flex max-w-[1280px] flex-col items-center px-5 text-center text-white sm:px-8 lg:px-margin-desktop">
-        <motion.div
-          initial={{ opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="mb-6 flex flex-wrap justify-center gap-3"
-        >
-          <span className="flex items-center gap-2 rounded-full border border-secondary-fixed/30 bg-secondary-container/20 px-4 py-1.5 text-xs font-semibold tracking-wide text-secondary-fixed backdrop-blur-md sm:text-sm">
-            <ShieldCheck className="h-4 w-4" /> Trusted Consultant
-          </span>
-          <span className="flex items-center gap-2 rounded-full border border-primary-fixed/30 bg-primary-container/25 px-4 py-1.5 text-xs font-semibold tracking-wide text-primary-fixed backdrop-blur-md sm:text-sm">
-            <CheckCircle2 className="h-4 w-4" /> Verified Listings
-          </span>
-        </motion.div>
-
         <motion.h1
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
