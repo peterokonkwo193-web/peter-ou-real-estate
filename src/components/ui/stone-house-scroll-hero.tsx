@@ -27,8 +27,6 @@ import {
   MapPin,
   MessageCircle,
   ShieldCheck,
-  Volume2,
-  VolumeX,
   type LucideIcon,
 } from "lucide-react";
 import { siteConfig } from "@/lib/site-config";
@@ -483,108 +481,6 @@ function ReducedStills({
   );
 }
 
-/* Lightweight procedural Web Audio ambient room tone.
-   Zero network requests, zero auto-play, only created on user click. */
-type AmbientEngine = {
-  setProgress: (p: number) => void;
-  toggle: (on: boolean) => void;
-  setVisible: (visible: boolean) => void;
-  close: () => void;
-};
-
-const buildAmbientEngine = (): AmbientEngine | null => {
-  if (typeof window === "undefined") return null;
-  const Ctx =
-    window.AudioContext ??
-    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!Ctx) return null;
-
-  const ctx = new Ctx();
-  const master = ctx.createGain();
-  master.gain.value = 0;
-  master.connect(ctx.destination);
-
-  // Subtle pink/brown-filtered room breeze
-  const bufferSize = ctx.sampleRate * 3;
-  const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-  const output = noiseBuffer.getChannelData(0);
-  let lastOut = 0;
-  for (let i = 0; i < bufferSize; i += 1) {
-    const white = Math.random() * 2 - 1;
-    output[i] = (lastOut + 0.02 * white) / 1.02;
-    lastOut = output[i];
-    output[i] *= 1.8;
-  }
-
-  const noise = ctx.createBufferSource();
-  noise.buffer = noiseBuffer;
-  noise.loop = true;
-
-  const filter = ctx.createBiquadFilter();
-  filter.type = "lowpass";
-  filter.frequency.value = 320;
-  filter.Q.value = 0.7;
-
-  const noiseGain = ctx.createGain();
-  noiseGain.gain.value = 0.09;
-
-  noise.connect(filter);
-  filter.connect(noiseGain);
-  noiseGain.connect(master);
-  noise.start();
-
-  // Warm architectural drone chord (very quiet)
-  const freqs = [110, 164.81, 220];
-  const oscGains: GainNode[] = [];
-  freqs.forEach((f, idx) => {
-    const osc = ctx.createOscillator();
-    osc.type = "sine";
-    osc.frequency.value = f;
-    const g = ctx.createGain();
-    g.gain.value = idx === 0 ? 0.028 : 0.014;
-    osc.connect(g);
-    g.connect(master);
-    osc.start();
-    oscGains.push(g);
-  });
-
-  let enabled = false;
-  let visible = true;
-  let sleepTimer = 0;
-
-  const updateState = () => {
-    const active = enabled && visible;
-    window.clearTimeout(sleepTimer);
-    if (active && ctx.state !== "running") void ctx.resume();
-    master.gain.setTargetAtTime(active ? 1 : 0, ctx.currentTime, active ? 0.5 : 0.2);
-    if (!active) {
-      sleepTimer = window.setTimeout(() => {
-        if (ctx.state === "running") void ctx.suspend();
-      }, 900);
-    }
-  };
-
-  return {
-    setProgress(p) {
-      if (!enabled || ctx.state !== "running") return;
-      const cutoff = 260 + Math.sin(p * Math.PI) * 240;
-      filter.frequency.setTargetAtTime(cutoff, ctx.currentTime, 0.25);
-    },
-    toggle(on) {
-      enabled = on;
-      updateState();
-    },
-    setVisible(isVis) {
-      visible = isVis;
-      updateState();
-    },
-    close() {
-      window.clearTimeout(sleepTimer);
-      void ctx.close();
-    },
-  };
-};
-
 const grainTile = () => {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const side = Math.round(88 * dpr);
@@ -719,7 +615,7 @@ const STYLES = `
   color: var(--pou-gold);
 }
 
-/* Sound & chapter HUD positioned cleanly below the fixed Navbar */
+/* Chapter HUD positioned cleanly below the fixed Navbar */
 .pou-hero-root .pou-hud {
   position: absolute;
   z-index: 6;
@@ -728,7 +624,7 @@ const STYLES = `
   right: var(--pou-edge);
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   pointer-events: none;
 }
 .pou-hero-root .pou-hud-badge {
@@ -746,29 +642,6 @@ const STYLES = `
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--pou-gold-soft);
-}
-.pou-hero-root .pou-sound {
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(247, 250, 248, 0.22);
-  background: rgba(7, 16, 14, 0.55);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  color: var(--pou-bright);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: border-color 0.3s ease, background-color 0.3s ease;
-}
-.pou-hero-root .pou-sound:hover {
-  border-color: var(--pou-gold);
-  background: rgba(0, 92, 85, 0.65);
 }
 
 /* Opening viewport: fits cleanly below the fixed navbar with headline, CTAs & SearchBar */
@@ -1423,33 +1296,35 @@ const STYLES = `
     height: 380svh;
   }
   .pou-hero-root .pou-hud {
-    top: 72px;
-  }
-  .pou-hero-root .pou-hud-badge {
     display: none;
   }
   .pou-hero-root .pou-opening {
-    justify-content: flex-start;
-    padding-top: 96px;
-    padding-bottom: 24px;
-    overflow-y: auto;
+    justify-content: center;
+    padding-top: 84px;
+    padding-bottom: 18px;
   }
   .pou-hero-root .pou-opening-title {
-    font-size: 30px;
-    margin-bottom: 12px;
+    font-size: clamp(25px, 6.8vw, 31px);
+    line-height: 1.12;
+    margin-bottom: 10px;
   }
   .pou-hero-root .pou-opening-sub {
-    font-size: 14px;
-    margin-bottom: 18px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    margin-bottom: 14px;
   }
   .pou-hero-root .pou-opening-ctas {
-    margin-bottom: 18px;
+    gap: 8px;
+    margin-bottom: 14px;
   }
   .pou-hero-root .pou-btn-primary,
   .pou-hero-root .pou-btn-outline {
     width: 100%;
-    padding: 12px 20px;
-    font-size: 15px;
+    padding: 11px 18px;
+    font-size: 14px;
+  }
+  .pou-hero-root .pou-scroll-cue {
+    margin-top: 12px;
   }
   .pou-hero-root .pou-pillars-row {
     grid-template-columns: minmax(0, 1fr);
@@ -1491,17 +1366,6 @@ export function StoneHouseScrollHero({
   const handover = useRef<HTMLDivElement>(null);
   const grain = useRef<HTMLDivElement>(null);
   const grainAfter = useRef<HTMLDivElement>(null);
-  const ambient = useRef<AmbientEngine | null>(null);
-  const [soundOn, setSoundOn] = useState(false);
-
-  const toggleSound = () => {
-    if (!ambient.current) ambient.current = buildAmbientEngine();
-    const next = !soundOn;
-    ambient.current?.toggle(next);
-    setSoundOn(next);
-  };
-
-  useEffect(() => () => ambient.current?.close(), []);
 
   useEffect(() => {
     const tile = grainTile();
@@ -1660,11 +1524,7 @@ export function StoneHouseScrollHero({
       );
 
       for (const name of Object.keys(BEATS) as Name[]) setBeat(name, p);
-      ambient.current?.setProgress(p);
     };
-
-    let inView = false;
-    const syncAudioVisibility = () => ambient.current?.setVisible(inView && !document.hidden);
 
     const start = () => {
       if (running) return;
@@ -1679,19 +1539,15 @@ export function StoneHouseScrollHero({
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        inView = !!entry?.isIntersecting;
-        if (inView) start();
+        if (entry?.isIntersecting) start();
         else pause();
-        syncAudioVisibility();
       },
       { rootMargin: "30% 0px" }
     );
     observer.observe(el);
-    document.addEventListener("visibilitychange", syncAudioVisibility);
 
     return () => {
       observer.disconnect();
-      document.removeEventListener("visibilitychange", syncAudioVisibility);
       pause();
     };
   }, [calm]);
@@ -1774,23 +1630,10 @@ export function StoneHouseScrollHero({
           <div className="pou-handover" ref={handover} aria-hidden />
           <div className="pou-grain" ref={grain} aria-hidden />
 
-          {/* Top HUD: Brand badge + optional ambient audio toggle (off by default) */}
+          {/* Top HUD: Brand badge */}
           {!calm && (
             <div className="pou-hud">
               <span className="pou-hud-badge">Lagos &amp; Owerri · Curated Luxury</span>
-              <button
-                type="button"
-                className="pou-sound"
-                aria-pressed={soundOn}
-                onClick={toggleSound}
-              >
-                {soundOn ? (
-                  <Volume2 size={14} strokeWidth={1.6} aria-hidden />
-                ) : (
-                  <VolumeX size={14} strokeWidth={1.6} aria-hidden />
-                )}
-                <span>{soundOn ? "Ambient On" : "Ambient Off"}</span>
-              </button>
             </div>
           )}
 
