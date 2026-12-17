@@ -615,35 +615,6 @@ const STYLES = `
   color: var(--pou-gold);
 }
 
-/* Chapter HUD positioned cleanly below the fixed Navbar */
-.pou-hero-root .pou-hud {
-  position: absolute;
-  z-index: 6;
-  top: clamp(88px, 11svh, 104px);
-  left: var(--pou-edge);
-  right: var(--pou-edge);
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  pointer-events: none;
-}
-.pou-hero-root .pou-hud-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 224, 136, 0.28);
-  background: rgba(7, 16, 14, 0.55);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--pou-gold-soft);
-}
-
 /* Opening viewport: fits cleanly below the fixed navbar with headline, CTAs & SearchBar */
 .pou-hero-root .pou-opening {
   inset: 0;
@@ -1295,9 +1266,6 @@ const STYLES = `
   .pou-hero-root .pou-segment {
     height: 380svh;
   }
-  .pou-hero-root .pou-hud {
-    display: none;
-  }
   .pou-hero-root .pou-opening {
     justify-content: center;
     padding-top: 84px;
@@ -1629,13 +1597,6 @@ export function StoneHouseScrollHero({
           <div className="pou-exposure" ref={exposure} aria-hidden />
           <div className="pou-handover" ref={handover} aria-hidden />
           <div className="pou-grain" ref={grain} aria-hidden />
-
-          {/* Top HUD: Brand badge */}
-          {!calm && (
-            <div className="pou-hud">
-              <span className="pou-hud-badge">Lagos &amp; Owerri · Curated Luxury</span>
-            </div>
-          )}
 
           {/* Opening Frame: Headline, Supporting Copy, Action CTAs & Property Search */}
           <div className="pou-part pou-opening" data-beat="opening">
